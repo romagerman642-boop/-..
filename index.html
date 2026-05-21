@@ -3,97 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Квіз з фізики: Закон Архімеда та плавання тіл</title>
+    <title>Фізичний Квіз: Закон Архімеда та Плавання Тіл</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* --- CSS СТИЛІ --- */
+        /* --- СТИЛЬНИЙ CSS --- */
         :root {
-            --primary: #0284c7;
-            --primary-hover: #0369a1;
-            --bg: #f8fafc;
+            /* Палітра кольорів "Deep Ocean Science" */
+            --primary: #0369a1; /* Deep Cerulean */
+            --primary-hover: #075985;
+            --secondary: #38bdf8; /* Light Sky */
+            --bg: #f1f5f9; /* Slate 100 */
             --card-bg: #ffffff;
-            --text: #1e293b;
-            --text-muted: #64748b;
-            --correct: #22c55e;
-            --incorrect: #ef4444;
-            --border: #e2e8f0;
+            --text-main: #0f172a; /* Slate 900 */
+            --text-muted: #64748b; /* Slate 500 */
+            --correct: #16a34a; /* Green 600 */
+            --incorrect: #dc2626; /* Red 600 */
+            --correct-bg: #dcfce7; /* Green 100 */
+            --incorrect-bg: #fee2e2; /* Red 100 */
+            --border: #e2e8f0; /* Slate 200 */
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-subtle: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
             background-color: var(--bg);
-            color: var(--text);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             padding: 20px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         .quiz-container {
             background: var(--card-bg);
             max-width: 700px;
             width: 100%;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-            padding: 30px;
-            transition: all 0.3s ease;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 40px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
         }
 
         .screen {
             display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
         }
 
         .screen.active {
             display: block;
+            opacity: 1;
         }
 
         /* Старт екрану */
         .start-screen {
             text-align: center;
-            padding: 20px 0;
+            padding: 40px 0;
         }
 
         h1 {
             color: var(--primary);
-            font-size: 28px;
-            margin-bottom: 15px;
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
         }
 
-        p {
-            font-size: 18px;
+        .subtitle {
+            font-size: 20px;
             color: var(--text-muted);
-            margin-bottom: 25px;
-            line-height: 1.5;
+            margin-bottom: 35px;
+            line-height: 1.6;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .btn {
+            display: inline-block;
             background-color: var(--primary);
             color: white;
             border: none;
-            padding: 14px 28px;
+            padding: 16px 36px;
             font-size: 18px;
-            font-weight: 600;
-            border-radius: 8px;
+            font-weight: 700;
+            border-radius: var(--radius-md);
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 6px -1px rgba(3, 105, 161, 0.2);
         }
 
         .btn:hover {
             background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px -1px rgba(3, 105, 161, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0px);
+            box-shadow: 0 2px 4px -1px rgba(3, 105, 161, 0.1);
         }
 
         /* Ігровий екран */
+        .progress-bar-container {
+            margin-bottom: 30px;
+        }
+
         .progress-bar {
-            height: 6px;
+            height: 8px;
             background-color: var(--border);
-            border-radius: 3px;
-            margin-bottom: 25px;
+            border-radius: var(--radius-sm);
             overflow: hidden;
         }
 
@@ -101,87 +137,149 @@
             height: 100%;
             background-color: var(--primary);
             width: 0%;
-            transition: width 0.3s ease;
+            transition: width 0.4s ease;
         }
 
         .quiz-header {
             display: flex;
             justify-content: space-between;
-            font-size: 14px;
+            font-size: 15px;
             color: var(--text-muted);
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             font-weight: 600;
         }
 
+        .score-display {
+            background: #e0f2fe;
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
         .question-text {
-            font-size: 20px;
+            font-size: 24px;
             font-weight: 700;
-            margin-bottom: 25px;
+            margin-bottom: 30px;
             line-height: 1.4;
+            color: var(--text-main);
         }
 
         .options-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
         }
 
         .option-btn {
             background: var(--card-bg);
             border: 2px solid var(--border);
-            padding: 16px;
-            font-size: 16px;
+            padding: 20px;
+            font-size: 17px;
             text-align: left;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             cursor: pointer;
             transition: all 0.2s ease;
-            font-weight: 500;
+            font-weight: 600;
+            color: var(--text-main);
+            box-shadow: var(--shadow-subtle);
         }
 
         .option-btn:hover:not(:disabled) {
-            border-color: var(--primary);
+            border-color: var(--secondary);
             background-color: #f0f9ff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }
 
         .option-btn.correct {
-            background-color: #dcfce7;
+            background-color: var(--correct-bg);
             border-color: var(--correct);
             color: #15803d;
+            box-shadow: 0 0 10px rgba(22, 163, 74, 0.2);
         }
 
         .option-btn.incorrect {
-            background-color: #fee2e2;
+            background-color: var(--incorrect-bg);
             border-color: var(--incorrect);
             color: #b91c1c;
+            box-shadow: 0 0 10px rgba(220, 38, 38, 0.2);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
         }
 
         /* Пояснення */
         .explanation-box {
             background-color: #f8fafc;
-            border-left: 4px solid var(--primary);
-            padding: 15px;
-            border-radius: 0 8px 8px 0;
-            margin-bottom: 25px;
+            border-left: 5px solid var(--secondary);
+            padding: 20px;
+            border-radius: var(--radius-sm) var(--radius-md) var(--radius-md) var(--radius-sm);
+            margin-bottom: 30px;
             display: none;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .explanation-title {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 16px;
         }
 
         .explanation-box p {
-            font-size: 15px;
+            font-size: 16px;
             margin: 0;
-            color: var(--text);
+            color: var(--text-main);
+            line-height: 1.5;
         }
 
         /* Екран результатів */
         .result-screen {
             text-align: center;
+            padding: 40px 0;
         }
 
         .score-text {
-            font-size: 48px;
+            font-size: 72px;
             font-weight: 800;
             color: var(--primary);
-            margin: 20px 0;
+            margin: 30px 0;
+            letter-spacing: -2px;
+        }
+
+        .score-label {
+            font-size: 24px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .feedback-text {
+            font-size: 22px;
+            color: var(--text-main);
+            margin-bottom: 40px;
+            line-height: 1.5;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Адаптивність */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 28px;
+            }
+            .question-text {
+                font-size: 20px;
+            }
+            .option-btn {
+                padding: 16px;
+                font-size: 16px;
+            }
         }
     </style>
 </head>
@@ -189,39 +287,43 @@
 
     <div class="quiz-container">
         <div id="start-screen" class="screen active start-screen">
-            <h1>Інтерактивний квіз з фізики</h1>
-            <p>Тема: Виштовхувальна сила. Закон Архімеда. Умови плавання тіл (§34-36)</p>
-            <button class="btn" onclick="startQuiz()">Почати тест</button>
+            <h1>Інтерактивний Квіз з Фізики</h1>
+            <p class="subtitle">Приєднуйся до дослідження: "Виштовхувальна сила, Закон Архімеда та Умови плавання тіл"</p>
+            <button class="btn" onclick="startQuiz()">Розпочати Тест</button>
         </div>
 
         <div id="quiz-screen" class="screen">
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div id="progress" class="progress"></div>
+                </div>
+            </div>
             <div class="quiz-header">
                 <span id="question-counter">Питання 1 з 15</span>
-                <span id="score-counter">Бали: 0</span>
+                <span class="score-display" id="score-counter">Бали: 0</span>
             </div>
-            <div class="progress-bar">
-                <div id="progress" class="progress"></div>
-            </div>
-            <div id="question-text" class="question-text">Текст питання тут?</div>
+            <div id="question-text" class="question-text">Текст питання завантажується...</div>
             <div id="options-list" class="options-list">
                 </div>
             <div id="explanation-box" class="explanation-box">
-                <p><strong>Пояснення:</strong> <span id="explanation-text"></span></p>
+                <div class="explanation-title">Пояснення:</div>
+                <p><span id="explanation-text"></span></p>
             </div>
-            <button id="next-btn" class="btn" style="display: none; width: 100%;" onclick="nextQuestion()">Далі</button>
+            <button id="next-btn" class="btn" style="display: none; width: 100%;" onclick="nextQuestion()">Продовжити</button>
         </div>
 
         <div id="result-screen" class="screen result-screen">
-            <h1>Тест завершено!</h1>
-            <p>Твій фінальний результат:</p>
+            <h1>Тест Завершено!</h1>
+            <p class="score-label">Твій фінальний результат:</p>
             <div id="score-text" class="score-text">0 / 15</div>
-            <p id="feedback-text">Гарна робота!</p>
-            <button class="btn" onclick="restartQuiz()">Пройти знову</button>
+            <p id="feedback-text" class="feedback-text">Завантаження відгуку...</p>
+            <button class="btn" onclick="restartQuiz()">Спробувати Знову</button>
         </div>
     </div>
 
     <script>
         // --- JAVASCRIPT ЛОГІКА ТА ПИТАННЯ ---
+        // Питання залишені без змін для збереження функціональності
         const questions = [
             {
                 q: "Яка сила виникає внаслідок різниці тисків на нижню та верхню грані тіла, зануреного в рідину?",
@@ -296,7 +398,7 @@
                 expl: "Тепле повітря або гелій всередині кулі мають меншу густину, тому виникає архімедова сила, що перевищує вагу всієї конструкції."
             },
             {
-                q: "Як можна змусити повітряну кулю, заповнену гарячим повітрям, опуститися вниз?",
+                q: "Як можна змусити повітряна кулю, заповнену гарячим повітрям, опуститися вниз?",
                 options: ["Сильніше увімкнути пальник", "Викинути баласт", "Зменшити полум'я пальника, щоб повітря всередині охололо", "Збільшити об'єм кулі"],
                 correct: 2,
                 expl: "При охолодженні повітря стискається, його густина збільшується, підйомна сила зменшується, і куля опускається."
@@ -398,10 +500,10 @@
             document.getElementById('score-text').innerText = `${score} / ${questions.length}`;
             
             let feedback = "";
-            if (score === questions.length) feedback = "Неймовірно! Ти ідеально знаєш закон Архімеда! 🌟";
-            else if (score >= 11) feedback = "Чудовий результат! Фізика плавання тіл засвоєна на відмінно! 🚢";
-            else if (score >= 7) feedback = "Добре, але варто ще раз повторити умови плавання тіл. 📑";
-            else feedback = "Варто ще раз перечитати параграфи 34-36 у підручнику. 📖";
+            if (score === questions.length) feedback = "Неймовірно! Ти ідеально знаєш закон Архімеда! 🌟 Переходь до вивчення наступних розділів фізики.";
+            else if (score >= 11) feedback = "Чудовий результат! Фізика плавання тіл засвоєна на відмінно! 🚢 Упевнено рухайся далі.";
+            else if (score >= 7) feedback = "Добре, але варто ще раз повторити умови плавання тіл. 📑 Глибше розуміння допоможе тобі уникнути помилок.";
+            else feedback = "Варто ще раз перечитати параграфи 34-36 у підручнику. 📖 Ретельне вивчення теорії є запорукою успіху.";
             
             document.getElementById('feedback-text').innerText = feedback;
         }
