@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квіз з фізики: Закон Архімеда та плавання тіл</title>
+    <style>
+        /* --- CSS СТИЛІ --- */
+        :root {
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --correct: #22c55e;
+            --incorrect: #ef4444;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            max-width: 700px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Старт екрану */
+        .start-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Ігровий екран */
+        .progress-bar {
+            height: 6px;
+            background-color: var(--border);
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            padding: 16px;
+            font-size: 16px;
+            text-align: left;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #f0f9ff;
+        }
+
+        .option-btn.correct {
+            background-color: #dcfce7;
+            border-color: var(--correct);
+            color: #15803d;
+        }
+
+        .option-btn.incorrect {
+            background-color: #fee2e2;
+            border-color: var(--incorrect);
+            color: #b91c1c;
+        }
+
+        /* Пояснення */
+        .explanation-box {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .explanation-box p {
+            font-size: 15px;
+            margin: 0;
+            color: var(--text);
+        }
+
+        /* Екран результатів */
+        .result-screen {
+            text-align: center;
+        }
+
+        .score-text {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="start-screen" class="screen active start-screen">
+            <h1>Інтерактивний квіз з фізики</h1>
+            <p>Тема: Виштовхувальна сила. Закон Архімеда. Умови плавання тіл (§34-36)</p>
+            <button class="btn" onclick="startQuiz()">Почати тест</button>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <span id="question-counter">Питання 1 з 15</span>
+                <span id="score-counter">Бали: 0</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress" class="progress"></div>
+            </div>
+            <div id="question-text" class="question-text">Текст питання тут?</div>
+            <div id="options-list" class="options-list">
+                </div>
+            <div id="explanation-box" class="explanation-box">
+                <p><strong>Пояснення:</strong> <span id="explanation-text"></span></p>
+            </div>
+            <button id="next-btn" class="btn" style="display: none; width: 100%;" onclick="nextQuestion()">Далі</button>
+        </div>
+
+        <div id="result-screen" class="screen result-screen">
+            <h1>Тест завершено!</h1>
+            <p>Твій фінальний результат:</p>
+            <div id="score-text" class="score-text">0 / 15</div>
+            <p id="feedback-text">Гарна робота!</p>
+            <button class="btn" onclick="restartQuiz()">Пройти знову</button>
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT ЛОГІКА ТА ПИТАННЯ ---
+        const questions = [
+            {
+                q: "Яка сила виникає внаслідок різниці тисків на нижню та верхню грані тіла, зануреного в рідину?",
+                options: ["Виштовхувальна сила", "Сила тяжіння", "Сила тертя спокою", "Сила пружності"],
+                correct: 0,
+                expl: "Різниця тисків на різних глибинах створює результуючу силу, спрямовану вгору, яку називають виштовхувальною або силою Архімеда."
+            },
+            {
+                q: "Куди спрямована сила Архімеда, яка діє на тіло, занурене в газ або рідину?",
+                options: ["Вертикально вниз", "Вертикально вгору", "У бік більшого тиску", "Горизонтально"],
+                correct: 1,
+                expl: "Оскільки гідростатичний тиск зростає з глибиною, сила тиску знизу завжди більша за силу тиску зверху, що штовхає тіло вгору."
+            },
+            {
+                q: "За якою формулою визначають силу Архімеда для повністю зануреного тіла?",
+                options: ["F = m * g", "F = ρ(тіла) * g * V", "F = ρ(рідини) * g * V", "F = k * x"],
+                correct: 2,
+                expl: "Сила Архімеда дорівнює добутку густини рідини (або газу), прискорення вільного падіння та об'єму зануреної частини тіла."
+            },
+            {
+                q: "Від якого з цих факторів НЕ залежить архімедова сила, що діє на тіло у воді?",
+                options: ["Густина рідини", "Об'єм зануреної частини", "Форма тіла та його густина", "Прискорення вільного падіння"],
+                correct: 2,
+                expl: "Закон Архімеда враховує лише об'єм зануреної частини та густину середовища, тому форма і матеріал тіла не мають значення."
+            },
+            {
+                q: "У яку рідину треба занурити тіло, щоб виштовхувальна сила була найбільшою (за умови однакового об'єму)?",
+                options: ["У гас", "У дистильовану воду", "У солону океанську воду", "Сила всюди однакова"],
+                correct: 2,
+                expl: "Солона вода має найбільшу густину серед перелічених рідин, тому вона сильніше виштовхує тіла."
+            },
+            {
+                q: "Що станеться з суцільним тілом, якщо його сила тяжіння більша за виштовхувальну силу?",
+                options: ["Тіло потоне", "Тіло спливе", "Тіло плаватиме всередині рідини", "Тіло почне стискатися"],
+                correct: 0,
+                expl: "Коли сила тяжіння перевищує архімедову силу, результуюча сила спрямована вниз, змушуючи тіло тонути."
+            },
+            {
+                q: "За якої умови густини тіла (ρт) та рідини (ρр) тіло плаватиме всередині рідини на будь-якій глибині?",
+                options: ["ρт > ρр", "ρт = ρр", "ρт < ρр", "Густина тіла дорівнює нулю"],
+                correct: 1,
+                expl: "Якщо густина тіла дорівнює густині рідини, то сила тяжіння повністю врівноважується силою Архімеда за умови повного занурення."
+            },
+            {
+                q: "Чому залізна пластинка тоне у воді, а великий залізний корабель плаває?",
+                options: ["Залізо корабля оброблене розчином", "Корабель має великий об'єм, тому середня густина з повітрям всередині менша за густину води", "На корабель діє магнітне поле", "Морська вода не здатна втопити метал"],
+                correct: 1,
+                expl: "Завдяки великому об'єму внутрішніх приміщень, заповнених повітрям, середня густина корабля стає меншою за густину води."
+            },
+            {
+                q: "Як називається глибина, на яку занурюється судно у воду під вантажем?",
+                options: ["Ватерлінія", "Водотоннажність", "Осадка", "Кільватер"],
+                correct: 2,
+                expl: "Осадка визначає точну глибину занурення найнижчої точки корпусу корабля у воду."
+            },
+            {
+                q: "Яка лінія на корпусі судна позначає його максимально допустиму осадку?",
+                options: ["Ватерлінія", "Межа плавучості", "Осьова лінія", "Гідролінія"],
+                correct: 0,
+                expl: "Ватерлінія — це лінія на корпусі, вище якої завантажувати корабель суворо заборонено з міркувань безпеки."
+            },
+            {
+                q: "Що таке водотоннажність судна?",
+                options: ["Максимальна вага вантажу", "Вага витісненої кораблем води при зануренні до ватерлінії", "Об'єм паливних баків", "Швидкість витіснення води"],
+                correct: 1,
+                expl: "Водотоннажність чисельно дорівнює силі Архімеда, яка утримує повністю завантажений корабель на плаву."
+            },
+            {
+                q: "Завдяки чому повітряна куля (аеростат) здатна підніматися вгору в атмосфері?",
+                options: ["Її оболонка заповнена газом, густина якого менша за густину повітря навколо", "Куля відштовхується від магнітного поля", "Завдяки реактивній тязі пальника", "Повітряні кулі не мають маси"],
+                correct: 0,
+                expl: "Тепле повітря або гелій всередині кулі мають меншу густину, тому виникає архімедова сила, що перевищує вагу всієї конструкції."
+            },
+            {
+                q: "Як можна змусити повітряну кулю, заповнену гарячим повітрям, опуститися вниз?",
+                options: ["Сильніше увімкнути пальник", "Викинути баласт", "Зменшити полум'я пальника, щоб повітря всередині охололо", "Збільшити об'єм кулі"],
+                correct: 2,
+                expl: "При охолодженні повітря стискається, його густина збільшується, підйомна сила зменшується, і куля опускається."
+            },
+            {
+                q: "Що таке підйомна сила аеростата?",
+                options: ["Сума сили тяжіння та виштовхувальної сили", "Різниця між архімедовою силою і силою тяжіння кулі", "Сила, з якою вітер дме збоку", "Повна вага газу в оболонці"],
+                correct: 1,
+                expl: "Підйомна сила показує, який корисний вантаж куля може підняти після того, як врівноважить власну вагу."
+            },
+            {
+                q: "Чому повітряна куля не може підніматися вгору нескінченно?",
+                options: ["Густина атмосферного повітря зменшується з висотою, тому меншає й сила Архімеда", "Зникає сила тяжіння Землі", "Оболонка кулі плавиться від Сонця", "Закон Архімеда перестає діяти вище хмар"],
+                correct: 0,
+                expl: "Оскільки верхні шари атмосфери розріджені, на певній висоті сила Архімеда стає рівною силі тяжіння, і підйом припиняється."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Оновлення лічильників та прогрес-бару
+            document.getElementById('question-counter').innerText = `Питання ${currentQuestionIndex + 1} з ${questions.length}`;
+            document.getElementById('score-counter').innerText = `Бали: ${score}`;
+            document.getElementById('progress').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            // Текст питання
+            document.getElementById('question-text').innerText = currentQuestion.q;
+            
+            // Очищення та генерація кнопок відповідей
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('option-btn');
+                button.innerText = option;
+                button.onclick = () => selectOption(index);
+                optionsList.appendChild(button);
+            });
+
+            // Ховаємо кнопку "Далі" та пояснення
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('explanation-box').style.display = 'none';
+        }
+
+        function selectOption(selectedIndex) {
+            const currentQuestion = questions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+
+            buttons.forEach((button, index) => {
+                button.disabled = true; // Блокуємо інші кліки
+                if (index === currentQuestion.correct) {
+                    button.classList.add('correct'); // Підсвічуємо правильну відповідь
+                } else if (index === selectedIndex) {
+                    button.classList.add('incorrect'); // Якщо вибрав неправильну — підсвічуємо червоним
+                }
+            });
+
+            if (selectedIndex === currentQuestion.correct) {
+                score++;
+                document.getElementById('score-counter').innerText = `Бали: ${score}`;
+            }
+
+            // Показуємо вікно з фізичним поясненням
+            document.getElementById('explanation-text').innerText = currentQuestion.expl;
+            document.getElementById('explanation-box').style.display = 'block';
+            
+            // Показуємо кнопку переходу
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            showScreen('result-screen');
+            document.getElementById('score-text').innerText = `${score} / ${questions.length}`;
+            
+            let feedback = "";
+            if (score === questions.length) feedback = "Неймовірно! Ти ідеально знаєш закон Архімеда! 🌟";
+            else if (score >= 11) feedback = "Чудовий результат! Фізика плавання тіл засвоєна на відмінно! 🚢";
+            else if (score >= 7) feedback = "Добре, але варто ще раз повторити умови плавання тіл. 📑";
+            else feedback = "Варто ще раз перечитати параграфи 34-36 у підручнику. 📖";
+            
+            document.getElementById('feedback-text').innerText = feedback;
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
